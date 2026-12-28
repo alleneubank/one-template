@@ -1,0 +1,29 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    dependencies:
+      agent-device:
+        specifier: 0.22.17
+        version: 0.22.17
+
+packages:
+
+  agent-device@0.22.17:
+    resolution: {integrity: sha512-HUDewa0A6irVLLPHM25IKNpbCv2E1yULvD2wKXcOwsoGcJ3Mu7p69reVIZfMonBNyXRZ1cxOGg8rcpXveUWL5g==}
+    engines: {node: '>=22.12'}
+    hasBin: true
+    peerDependencies:
+      ai: ^6.0.0 || ^7.0.0
+    peerDependenciesMeta:
+      ai:
+        optional: true
+
+snapshots:
+
+  agent-device@0.22.17: {}

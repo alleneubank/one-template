@@ -235,7 +235,7 @@ backend = "npm:agent-browser"
 specifiers = ["0.45.1"]
 
 [[tools."npm:agent-device"]]
-version = "0.22.7"
-aube = { path = ".mise/locks/npm-agent-device/0.22.7", digest = "sha256:cc0e34cc7e72d6a56672e91b3fd2ee9a5df87c8d12f58e2699b3bfeb6e2fcb0a" }
+version = "0.22.17"
+aube = { path = ".mise/locks/npm-agent-device/0.22.17", digest = "sha256:cbe9f6e1bd6384a1cea48f176475e21497225cfdb0b147d3cac4e5f5a861e592" }
 backend = "npm:agent-device"
-specifiers = ["0.22.7"]
+specifiers = ["0.22.17"]

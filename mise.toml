@@ -23,7 +23,7 @@ node = "26.15.1"
 # `bun run verify` drives the web app with agent-browser and the native apps
 # with agent-device.
 "npm:agent-browser" = "0.45.1"
-"npm:agent-device" = "0.22.7"
+"npm:agent-device" = "0.22.17"
 
 [env]
 PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = "{% if os() == 'linux' %}true{% else %}{{ get_env(name='PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS', default='') }}{% endif %}"
