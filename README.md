@@ -80,6 +80,18 @@ system image. agent-browser needs a Chrome: run `agent-browser install`, or set
 `AGENT_BROWSER_EXECUTABLE_PATH`. A cold native build takes tens of minutes;
 later runs reuse the CocoaPods, Gradle, and Xcode caches.
 
+## App package versions
+
+One 2.24 decides how far these can go. `bun update` stays within the ranges in
+`apps/app/package.json`; raise them together with One.
+
+| Package                                                 | Held at        | Because One 2.24                              |
+| ------------------------------------------------------- | -------------- | --------------------------------------------- |
+| `react-native`, `@react-native-community/template`      | 0.88           | accepts `^0.88.0`                             |
+| `react-native-web`                                      | 0.21           | accepts `^0.21.2`                             |
+| `react-native-worklets`, with `react-native-reanimated` | 0.14, with 4.8 | does not compile against Worklets 0.15 on iOS |
+| `@react-navigation/native`                              | 8.0.0-alpha.51 | names that exact version                      |
+
 ## Merging typescript-template
 
 This repository shares history with typescript-template. To take its changes:
