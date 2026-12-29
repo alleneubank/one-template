@@ -195,6 +195,6 @@ binary, so run its utilities as `coreutils <utility>`, for example
 
 The weekly dependency workflow bumps the mise pins and `mise.lock` except Bun
 and uutils coreutils, and runs on macOS so a pin without macOS builds fails
-before it lands. Change Bun in `mise.toml`, `engines.bun`, and `@types/bun`
-together, then run `mise lock` and `bun install`. coreutils stays on 0.12.0
-because 0.13.0 ships no macOS builds.
+before it lands. It then starts CI on the commit it pushed. Change Bun in
+`mise.toml`, `engines.bun`, and `@types/bun` together, then run `mise lock` and
+`bun install`. coreutils stays on 0.12.0 because 0.13.0 ships no macOS builds.
