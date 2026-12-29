@@ -1,6 +1,7 @@
 [settings]
 lockfile = true
-lockfile_platforms = ["linux-x64", "linux-arm64", "macos-x64", "macos-arm64"]
+# One has no build for Intel Macs, so macos-x64 is not listed.
+lockfile_platforms = ["linux-x64", "linux-arm64", "macos-arm64"]
 
 [tools]
 # Bun is the package manager, runtime, test runner, type checker, linter, and
@@ -19,12 +20,14 @@ bun = "1.5.0"
 # even without k3d.
 "npm:@alleneubank/silo" = "1.4.6"
 "github:alleneubank/janitor" = "0.3.4"
-# One's CLI and dev server run on Node, not Bun's runtime.
-node = "26.15.1"
-# `bun run verify` drives the web app with agent-browser and the native apps
-# with agent-device.
-"npm:agent-browser" = "0.45.1"
-"npm:agent-device" = "0.22.21"
+
+# One is a single binary: framework, bundler, dev server, checks, and tests.
+[tools."http:one"]
+version = "3.28.0"
+url = 'https://r2.peachsim.com/one-cli/{{ version }}/one-{{ os(macos="darwin") }}-{{ arch() }}'
+checksum_url = 'https://r2.peachsim.com/one-cli/{{ version }}/one-{{ os(macos="darwin") }}-{{ arch() }}.sha256'
+version_list_url = "https://r2.peachsim.com/one-cli/channels/latest"
+bin = "one"
 
 [env]
 PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = "{% if os() == 'linux' %}true{% else %}{{ get_env(name='PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS', default='') }}{% endif %}"

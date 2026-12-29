@@ -36,7 +36,6 @@ prefer-const = "error"
 files = ["scripts/**", "apps/**"]
 rules = { no-console = "off" }
 
-[[lint.overrides]]
-# Inline styles are normal in React Native screens.
-files = ["apps/app/**"]
-rules = { "react-perf/jsx-no-new-object-as-prop" = "off", "react-perf/jsx-no-new-array-as-prop" = "off" }
+[test]
+# `one test` runs these.
+pathIgnorePatterns = ["**/*.one.test.ts"]

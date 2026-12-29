@@ -61,4 +61,5 @@ jobs:
             git push
             # GitHub starts no workflow for a push made with the job's own token.
             gh workflow run ci.yml --ref "$GITHUB_REF_NAME"
+            gh workflow run verify.yml --ref "$GITHUB_REF_NAME"
           fi

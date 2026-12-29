@@ -1,18 +1,15 @@
 #!/usr/bin/env bun
 
-// Proves the template works: static checks, then the app on web, an iOS
-// simulator, and an Android emulator, each driven the way a user would.
+// Proves the template works: static checks, then tests/*.one.test.ts against the
+// app on the web, an iOS simulator, and an Android emulator.
 //
 //   bun run verify                  every leg
 //   bun run verify static web       only the named legs
-//   bun run verify ios --without-silo
 //
-// The web and native legs share one dev server started with `silo up`, which
-// needs a running Docker engine. --without-silo starts `one dev` directly on
-// WEB_PORT (default 8081) instead, for hosts without Docker such as GitHub's
-// macOS runners. Each native leg creates its own simulator or emulator and
-// removes it afterwards.
-// Screenshots and logs go to tmp/verify/.
+// The web leg tests the dev server that `silo up` starts, which needs a running
+// Docker engine. Each native leg builds the app, creates its own simulator or
+// emulator, and removes it afterwards.
+// Screenshots go to apps/app/.one/captures/ and logs to tmp/verify/.
 
 import { mkdirSync, readFileSync, readdirSync, rmSync, existsSync } from 'node:fs'
 import { createServer } from 'node:net'
@@ -23,16 +20,13 @@ import { appIdentity } from '../apps/app/app.identity'
 const LEGS = ['static', 'web', 'ios', 'android'] as const
 type Leg = (typeof LEGS)[number]
 
-const HOME_TEXT = 'Hello world, from One'
-const NATIVE_LINK_TEXT = 'Native module demo'
-
 const MINUTE_MS = 60_000
 const STATIC_TIMEOUT_MS = 20 * MINUTE_MS
 const DEV_SERVER_TIMEOUT_MS = 5 * MINUTE_MS
-// Cold native builds take well over half an hour on a loaded host.
-const NATIVE_BUILD_TIMEOUT_MS = 150 * MINUTE_MS
+const NATIVE_BUILD_TIMEOUT_MS = 30 * MINUTE_MS
 const DEVICE_BOOT_TIMEOUT_MS = 20 * MINUTE_MS
-const UI_WAIT_MS = 3 * MINUTE_MS
+const INSTALL_TIMEOUT_MS = 5 * MINUTE_MS
+const APP_TEST_TIMEOUT_MS = 5 * MINUTE_MS
 const POLL_INTERVAL_MS = 2_000
 
 const root = join(import.meta.dirname, '..')
@@ -98,19 +92,12 @@ async function waitFor(
   }
 }
 
-type DevServerMode = 'silo' | 'direct'
-
-type Options = { legs: readonly Leg[]; devServer: DevServerMode }
-
-function parseOptions(args: readonly string[]): Options {
-  const devServer: DevServerMode = args.includes('--without-silo') ? 'direct' : 'silo'
-  const named = args.filter((arg) => arg !== '--without-silo')
-  const unknown = named.filter((arg) => !(LEGS as readonly string[]).includes(arg))
+function parseLegs(args: readonly string[]): readonly Leg[] {
+  const unknown = args.filter((arg) => !(LEGS as readonly string[]).includes(arg))
   if (unknown.length > 0) {
     throw new Error(`unknown argument ${unknown.join(', ')}; choose legs from ${LEGS.join(', ')}`)
   }
-  const legs = named.length === 0 ? LEGS : LEGS.filter((leg) => named.includes(leg))
-  return { legs, devServer }
+  return args.length === 0 ? LEGS : LEGS.filter((leg) => args.includes(leg))
 }
 
 async function verifyStatic(): Promise<void> {
@@ -138,7 +125,7 @@ async function devServerReady(port: number): Promise<boolean> {
     const response = await fetch(`http://localhost:${port}/status`, {
       signal: AbortSignal.timeout(3_000),
     })
-    return (await response.text()).includes('packager-status:running')
+    return response.ok
   } catch {
     return false
   }
@@ -146,7 +133,7 @@ async function devServerReady(port: number): Promise<boolean> {
 
 // `silo up` stays in the foreground while Tilt runs, so it runs as a child
 // that `silo down` stops.
-async function startSiloDevServer(): Promise<number> {
+async function startDevServer(): Promise<number> {
   log('dev server: silo up')
   const silo = Bun.spawn(['silo', 'up'], {
     cwd: root,
@@ -177,89 +164,24 @@ async function startSiloDevServer(): Promise<number> {
   return port
 }
 
-// Runs `one dev` in its own process group, so cleanup stops the server and
-// every process it started.
-async function startDirectDevServer(): Promise<number> {
-  const port = Number(process.env.WEB_PORT ?? 8081)
-  log(`dev server: one dev on port ${port}`)
-  const server = Bun.spawn(['bun', 'run', 'dev'], {
+// Runs tests/*.one.test.ts against the app on one target. The tests save their
+// screenshots under apps/app/.one/captures/<target>/.
+function testApp(target: string, options: readonly string[], env?: RunOptions['env']) {
+  log(`${target}: one test`)
+  return run(['one', 'test', '--target', target, ...options], {
     cwd: appDir,
-    env: { ...process.env, WEB_PORT: String(port) },
-    stdio: [
-      'ignore',
-      Bun.file(join(outDir, 'dev-server.log')),
-      Bun.file(join(outDir, 'dev-server.err.log')),
-    ],
-    detached: true,
+    ...(env && { env }),
+    timeoutMs: APP_TEST_TIMEOUT_MS,
   })
-  cleanups.push({
-    what: `dev server (process group ${server.pid})`,
-    run: async () => {
-      process.kill(-server.pid, 'SIGTERM')
-      const exited = await Promise.race([server.exited, Bun.sleep(MINUTE_MS).then(() => null)])
-      if (exited === null) process.kill(-server.pid, 'SIGKILL')
-      await server.exited
-    },
-  })
-  await waitFor(`the dev server on port ${port}`, DEV_SERVER_TIMEOUT_MS, async () => {
-    if (server.exitCode !== null)
-      throw new Error(`one dev exited with ${server.exitCode}; see dev-server.err.log`)
-    return devServerReady(port)
-  })
-  log(`dev server: ready on http://localhost:${port}`)
-  return port
 }
 
-async function verifyWeb(port: number): Promise<void> {
-  const session = ['--session', `verify-${runId}`]
-  const browser = (...args: string[]) =>
-    run(['agent-browser', ...session, ...args], { timeoutMs: UI_WAIT_MS })
-  cleanups.push({ what: 'browser session', run: () => browser('close') })
-
-  log('web: home screen')
-  await browser('open', `http://localhost:${port}`)
-  await browser('wait', '--text', HOME_TEXT)
-  await browser('screenshot', join(outDir, 'web-home.png'))
-
-  log('web: /native')
-  await browser('find', 'text', NATIVE_LINK_TEXT, 'click')
-  await browser('wait', '--text', 'Hello from TypeScript')
-  await browser('screenshot', join(outDir, 'web-native.png'))
-}
-
-type DeviceTarget = { platform: 'ios'; udid: string } | { platform: 'android'; serial: string }
-
-// Every agent-device call runs against this run's own daemon state.
-const agentDeviceEnv = { AGENT_DEVICE_STATE_DIR: join(outDir, 'agent-device') }
-
-function device(target: DeviceTarget, ...args: string[]): Promise<void> {
-  const selector = target.platform === 'ios' ? ['--udid', target.udid] : ['--serial', target.serial]
-  return run(
-    [
-      'agent-device',
-      ...args,
-      '--platform',
-      target.platform,
-      ...selector,
-      '--session',
-      `verify-${target.platform}-${runId}`,
-    ],
-    { env: agentDeviceEnv, timeoutMs: UI_WAIT_MS + MINUTE_MS },
-  )
-}
-
-async function proveNativeApp(target: DeviceTarget, nativeLanguage: string): Promise<void> {
-  const name = target.platform
-  cleanups.push({ what: `${name} agent-device session`, run: () => device(target, 'close') })
-  log(`${name}: home screen`)
-  await device(target, 'open', appIdentity.id, '--timeout', String(UI_WAIT_MS))
-  await device(target, 'wait', 'text', HOME_TEXT, String(UI_WAIT_MS))
-  await device(target, 'screenshot', join(outDir, `${name}-home.png`))
-
-  log(`${name}: /native`)
-  await device(target, 'find', 'text', NATIVE_LINK_TEXT)
-  await device(target, 'wait', 'text', `Hello from ${nativeLanguage}`, String(UI_WAIT_MS))
-  await device(target, 'screenshot', join(outDir, `${name}-native.png`))
+function buildApp(target: string, env: RunOptions['env']): Promise<void> {
+  log(`${target}: one build`)
+  return run(['one', 'build', '--target', target], {
+    cwd: appDir,
+    env,
+    timeoutMs: NATIVE_BUILD_TIMEOUT_MS,
+  })
 }
 
 type SimctlRuntime = {
@@ -333,16 +255,20 @@ async function createSimulator(): Promise<string> {
   return udid
 }
 
-async function verifyIos(port: number): Promise<void> {
+async function verifyWeb(): Promise<void> {
+  const port = await startDevServer()
+  await testApp('web', ['--url', `http://localhost:${port}`])
+}
+
+async function verifyIos(): Promise<void> {
   if (hostPlatform() !== 'darwin') throw new Error('the ios leg needs macOS with Xcode')
+  await buildApp('ios-simulator', { APP_DIAGNOSTICS: '1' })
   const udid = await createSimulator()
-  log('ios: one run:ios')
-  await run(['bun', 'run', 'ios', '--udid', udid], {
-    cwd: appDir,
-    env: { WEB_PORT: String(port) },
-    timeoutMs: NATIVE_BUILD_TIMEOUT_MS,
-  })
-  await proveNativeApp({ platform: 'ios', udid }, 'Swift')
+  const app = join(appDir, '.one', 'native', 'ios-simulator', `${appIdentity.name}.app`)
+  // `one test --app` gives up on the install after two minutes, which a new
+  // simulator on a CI runner can exceed.
+  await run(['xcrun', 'simctl', 'install', udid, app], { timeoutMs: INSTALL_TIMEOUT_MS })
+  await testApp('ios', ['--device', udid, '--bundle-id', appIdentity.id])
 }
 
 function androidSdk(): string {
@@ -469,34 +395,20 @@ async function createEmulator(sdk: string): Promise<string> {
   return serial
 }
 
-async function verifyAndroid(port: number): Promise<void> {
+async function verifyAndroid(): Promise<void> {
   const sdk = androidSdk()
+  const target = hostArch() === 'arm64' ? 'android' : 'android-x86_64'
+  const platformTools = join(sdk, 'platform-tools')
+  await buildApp(target, { ANDROID_HOME: sdk })
   const serial = await createEmulator(sdk)
-  const adb = join(sdk, 'platform-tools', 'adb')
-  log('android: one run:android')
-  await run(['bun', 'run', 'android'], {
-    cwd: appDir,
-    env: { WEB_PORT: String(port), ANDROID_HOME: sdk, ANDROID_SERIAL: serial },
-    timeoutMs: NATIVE_BUILD_TIMEOUT_MS,
+  // `one test --app` gives the install 30 seconds, too few on a loaded host.
+  const apk = join(appDir, '.one', 'native', target, 'app.apk')
+  await run([join(platformTools, 'adb'), '-s', serial, 'install', '-r', apk], {
+    timeoutMs: INSTALL_TIMEOUT_MS,
   })
-  // A loaded host can raise "System UI isn't responding", which agent-device
-  // will not press through; dismiss system dialogs before driving the app.
-  await run(
-    [
-      adb,
-      '-s',
-      serial,
-      'shell',
-      'am',
-      'broadcast',
-      '-a',
-      'android.intent.action.CLOSE_SYSTEM_DIALOGS',
-    ],
-    {
-      timeoutMs: MINUTE_MS,
-    },
-  )
-  await proveNativeApp({ platform: 'android', serial }, 'Kotlin')
+  await testApp('android', ['--device', serial, '--bundle-id', appIdentity.id], {
+    PATH: `${platformTools}:${process.env.PATH}`,
+  })
 }
 
 async function cleanUp(): Promise<boolean> {
@@ -514,9 +426,9 @@ async function cleanUp(): Promise<boolean> {
 }
 
 async function main(): Promise<void> {
-  const { legs, devServer } = parseOptions(process.argv.slice(2))
+  const legs = parseLegs(process.argv.slice(2))
   mkdirSync(outDir, { recursive: true })
-  log(`legs: ${legs.join(', ')}; artifacts in ${outDir}`)
+  log(`legs: ${legs.join(', ')}; logs in ${outDir}`)
 
   for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     process.once(signal, () => {
@@ -527,25 +439,13 @@ async function main(): Promise<void> {
   let failure: unknown
   try {
     if (legs.includes('static')) await verifyStatic()
-    const appLegs = legs.filter((leg) => leg !== 'static')
-    if (appLegs.length > 0) {
-      const port = devServer === 'silo' ? await startSiloDevServer() : await startDirectDevServer()
-      if (legs.includes('web')) await verifyWeb(port)
-      if (legs.includes('ios')) await verifyIos(port)
-      if (legs.includes('android')) await verifyAndroid(port)
-    }
+    if (legs.includes('web')) await verifyWeb()
+    if (legs.includes('ios')) await verifyIos()
+    if (legs.includes('android')) await verifyAndroid()
   } catch (error) {
     failure = error
   }
   const clean = await cleanUp()
-  if (legs.some((leg) => leg === 'ios' || leg === 'android')) {
-    await run(['agent-device', 'daemon', 'stop'], {
-      env: agentDeviceEnv,
-      timeoutMs: MINUTE_MS,
-    }).catch(() => {
-      // no daemon started when no device command ran
-    })
-  }
 
   if (failure !== undefined) {
     console.error(`\n[verify] FAILED: ${errorMessage(failure)}`)

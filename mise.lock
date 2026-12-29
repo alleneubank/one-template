@@ -25,12 +25,6 @@ url = "https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16
 url_api = "https://api.github.com/repos/BurntSushi/ripgrep/releases/assets/780739338"
 provenance = "github-attestations"
 
-[tools."aqua:BurntSushi/ripgrep"."platforms.macos-x64"]
-checksum = "sha256:aa9183b0e0bfac03c5818895ad18b75001c402d230063898abfe5a58cd413caa"
-url = "https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-x86_64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/BurntSushi/ripgrep/releases/assets/780739975"
-provenance = "github-attestations"
-
 [[tools."aqua:evilmartians/lefthook"]]
 version = "2.3.3"
 backend = "aqua:evilmartians/lefthook"
@@ -52,12 +46,6 @@ provenance = "github-attestations"
 checksum = "sha256:7263bd64b50c92107b132bce734b365318ac87cdfa6d020b471795fd99c0bbfd"
 url = "https://github.com/evilmartians/lefthook/releases/download/v2.3.3/lefthook_2.3.3_MacOS_arm64.gz"
 url_api = "https://api.github.com/repos/evilmartians/lefthook/releases/assets/878351725"
-provenance = "github-attestations"
-
-[tools."aqua:evilmartians/lefthook"."platforms.macos-x64"]
-checksum = "sha256:1396dee8c16e67812cbded4ccb32c93798fe22d0e067ee801af2932f89b3ff3e"
-url = "https://github.com/evilmartians/lefthook/releases/download/v2.3.3/lefthook_2.3.3_MacOS_x86_64.gz"
-url_api = "https://api.github.com/repos/evilmartians/lefthook/releases/assets/878351759"
 provenance = "github-attestations"
 
 [[tools."aqua:jqlang/jq"]]
@@ -83,12 +71,6 @@ url = "https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-macos-arm64"
 url_api = "https://api.github.com/repos/jqlang/jq/releases/assets/453012783"
 provenance = "github-attestations"
 
-[tools."aqua:jqlang/jq"."platforms.macos-x64"]
-checksum = "sha256:e94b266e3c26690550006abe63152b782280f4e14374accdf04cbde844f00bc0"
-url = "https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-macos-amd64"
-url_api = "https://api.github.com/repos/jqlang/jq/releases/assets/453012782"
-provenance = "github-attestations"
-
 [[tools."aqua:uutils/coreutils"]]
 version = "0.12.0"
 backend = "aqua:uutils/coreutils"
@@ -111,12 +93,6 @@ checksum = "sha256:7caea447564405b3eb50cce2a89d314df07d1b7a67090dc4cc7c82eba7014
 checksum_source = "mise-versions"
 url = "https://github.com/uutils/coreutils/releases/download/0.12.0/coreutils-0.12.0-aarch64-apple-darwin.tar.gz"
 url_api = "https://api.github.com/repos/uutils/coreutils/releases/assets/569200817"
-
-[tools."aqua:uutils/coreutils"."platforms.macos-x64"]
-checksum = "sha256:a845b274f91c23b779f097e15045f4bf7cbcf99d6e62e6878d9db816e6887586"
-checksum_source = "mise-versions"
-url = "https://github.com/uutils/coreutils/releases/download/0.12.0/coreutils-0.12.0-x86_64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/uutils/coreutils/releases/assets/569181402"
 
 [[tools.bun]]
 version = "1.5.0"
@@ -158,16 +134,6 @@ checksum = "sha256:f194c2c97c18cf3b1e55b5be86bcc6f31d8fb614e196da266986df44027e6
 url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-darwin-aarch64.zip"
 url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900958532"
 
-[tools.bun."platforms.macos-x64"]
-checksum = "sha256:02fc11bf84ae4fc0ff8b63e744f4e25599a277109e144f65b0e2f491bc9e29d5"
-url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-darwin-x64.zip"
-url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900958534"
-
-[tools.bun."platforms.macos-x64-baseline"]
-checksum = "sha256:4a680c67c2534ead464546ef32f541a74de6559790ff9876e029e937d0dfc4ec"
-url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-darwin-x64-baseline.zip"
-url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900961075"
-
 [[tools."github:alleneubank/janitor"]]
 version = "0.3.4"
 backend = "github:alleneubank/janitor"
@@ -190,12 +156,6 @@ checksum = "sha256:760e5908de6fb1266b2c870e220cad864f9d79bbd63c1810d88d45e95da92
 checksum_source = "mise-versions"
 url = "https://github.com/alleneubank/janitor/releases/download/v0.3.4/janitor-0.3.4-macos-arm64.zip"
 url_api = "https://api.github.com/repos/alleneubank/janitor/releases/assets/954630891"
-
-[tools."github:alleneubank/janitor"."platforms.macos-x64"]
-checksum = "sha256:ff64808511f70fc8fa99cc6e96fecdfa67048b74f3dc599442ae5d3f584ce78d"
-checksum_source = "mise-versions"
-url = "https://github.com/alleneubank/janitor/releases/download/v0.3.4/janitor-0.3.4-macos-x86_64.zip"
-url_api = "https://api.github.com/repos/alleneubank/janitor/releases/assets/954630958"
 
 [[tools."github:tilt-dev/tilt"]]
 version = "0.38.0"
@@ -220,32 +180,22 @@ checksum_source = "mise-versions"
 url = "https://github.com/tilt-dev/tilt/releases/download/v0.38.0/tilt.0.38.0.mac.arm64.tar.gz"
 url_api = "https://api.github.com/repos/tilt-dev/tilt/releases/assets/835135657"
 
-[tools."github:tilt-dev/tilt"."platforms.macos-x64"]
-checksum = "sha256:e27349c32b302988245bf3ab75682566cd1cd51eaa6b2dd507220040e30be1ca"
-checksum_source = "mise-versions"
-url = "https://github.com/tilt-dev/tilt/releases/download/v0.38.0/tilt.0.38.0.mac.x86_64.tar.gz"
-url_api = "https://api.github.com/repos/tilt-dev/tilt/releases/assets/835135658"
+[[tools."http:one"]]
+version = "3.28.0"
+backend = "http:one"
+specifiers = ["3.28.0"]
 
-[[tools.node]]
-version = "26.15.1"
-backend = "core:node"
-specifiers = ["26.15.1"]
+[tools."http:one"."platforms.linux-arm64"]
+checksum = "sha256:d8c3af4bb50d41ca1cff29148076a66dd8981eeefbe89076a3fb69cb2bd89ca9"
+url = "https://r2.peachsim.com/one-cli/3.28.0/one-linux-arm64"
 
-[tools.node."platforms.linux-arm64"]
-checksum = "sha256:445cbe20f8dd106dabd470c81bcb0f7758684dac81dc2b68dffcb8af6de927b5"
-url = "https://nodejs.org/dist/v26.15.1/node-v26.15.1-linux-arm64.tar.gz"
+[tools."http:one"."platforms.linux-x64"]
+checksum = "sha256:38e8bdace96194f43d9b9d2b727d5e85813865345333bb3ab7120c223317e98f"
+url = "https://r2.peachsim.com/one-cli/3.28.0/one-linux-x64"
 
-[tools.node."platforms.linux-x64"]
-checksum = "sha256:1866b4e5a0116e006cdffd40c32980429760613406df18fa5e8900efd0a662cd"
-url = "https://nodejs.org/dist/v26.15.1/node-v26.15.1-linux-x64.tar.gz"
-
-[tools.node."platforms.macos-arm64"]
-checksum = "sha256:61736b6519adcc3142aba5a7cffe0763cd750f96b58a27ea4c95f109d9fe6515"
-url = "https://nodejs.org/dist/v26.15.1/node-v26.15.1-darwin-arm64.tar.gz"
-
-[tools.node."platforms.macos-x64"]
-checksum = "sha256:e03baed9ebdf74d98987bff133984d3546458ace517fe6669c6e995ff0c61a32"
-url = "https://nodejs.org/dist/v26.15.1/node-v26.15.1-darwin-x64.tar.gz"
+[tools."http:one"."platforms.macos-arm64"]
+checksum = "sha256:f251bcf06856f8fb2c59f936c9db6f47fd38c4d3b795860ea5ec6b3b60f20587"
+url = "https://r2.peachsim.com/one-cli/3.28.0/one-darwin-arm64"
 
 [[tools."npm:@alleneubank/silo"]]
 version = "1.4.6"
@@ -255,21 +205,3 @@ specifiers = ["1.4.6"]
 
 [tools."npm:@alleneubank/silo".provenance]
 repository = "github.com/alleneubank/silo"
-
-[[tools."npm:agent-browser"]]
-version = "0.45.1"
-aube = { path = ".mise/locks/npm-agent-browser/0.45.1", digest = "sha256:9abfff86600d1185c20bd9908b127a19179cbc61decc2d30f440079b920b45e5" }
-backend = "npm:agent-browser"
-specifiers = ["0.45.1"]
-
-[tools."npm:agent-browser".provenance]
-repository = "github.com/vercel-labs/agent-browser"
-
-[[tools."npm:agent-device"]]
-version = "0.22.21"
-aube = { path = ".mise/locks/npm-agent-device/0.22.21", digest = "sha256:e4305c6f689095460a37d1a84bfdb76d0b6707ba77d628584891f88e06fbacc0" }
-backend = "npm:agent-device"
-specifiers = ["0.22.21"]
-
-[tools."npm:agent-device".provenance]
-repository = "github.com/callstack/agent-device"

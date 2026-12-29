@@ -9,7 +9,7 @@
   "scripts": {
     "setup": "bun scripts/setup.ts",
     "build": "bun run --filter './packages/*' build && bun run --filter './apps/*' build",
-    "typecheck": "bun check --no-script",
+    "typecheck": "bun check --no-script && bun run --filter './apps/app' check",
     "check": "bun run typecheck && bun lint && bun fmt --check",
     "test": "bun --conditions=@template/source test",
     "verify": "bun scripts/verify.ts",
@@ -34,24 +34,19 @@
     "workspaces": {
       "apps/app": {
         "entry": [
-          "app/**/*.{ts,tsx}",
-          "vite.config.ts",
-          "**/*.{ios,android,native,web}.{ts,tsx}"
+          "routes/**/*.{ts,tsx}",
+          "one.config.ts",
+          "tests/*.one.test.ts",
+          "**/*.{ios,android,web}.{ts,tsx}"
         ],
         "project": [
           "**/*.{ts,tsx}"
         ],
-        "vite": false,
         "ignore": [
           "**/*.d.*.ts"
         ],
-        "ignoreDependencies": [
-          "@react-native-community/template",
-          "@op-engineering/op-sqlite",
-          "react-native-nitro-image",
-          "react-native-nitro-modules",
-          "react-native-nitro-web-image",
-          "react-native-safe-area-context"
+        "ignoreBinaries": [
+          "one"
         ]
       }
     }

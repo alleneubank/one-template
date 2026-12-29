@@ -1,0 +1,5 @@
+{
+  // `one check` type-checks browser-only files with this preset.
+  "extends": "./.one/types/tsconfig/web.json",
+  "include": ["routes/**/*.web.tsx"]
+}
