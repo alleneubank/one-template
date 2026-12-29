@@ -70,6 +70,6 @@ git merge template/main
 
 Resolve `bun.lock` conflicts with `bun install` and `mise.lock` conflicts with
 `mise lock`. Conflicts elsewhere are limited to the files this template changed:
-`README.md`, `package.json`, `mise.toml`, `knip.json`, `.oxfmtrc.jsonc`,
-`tsconfig.json`, `.gitignore`, and `scripts/setup.ts`. Run `bun run verify`
+`README.md`, `package.json`, `bunfig.toml`, `mise.toml`, `tsconfig.json`,
+`.gitignore`, and `scripts/setup.ts`. Run `bun run verify`
 after the merge.

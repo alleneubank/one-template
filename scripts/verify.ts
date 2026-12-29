@@ -49,6 +49,10 @@ type RunOptions = {
   timeoutMs: number
 }
 
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
+
 function log(message: string): void {
   console.log(`\n[verify] ${message}`)
 }
@@ -498,15 +502,12 @@ async function verifyAndroid(port: number): Promise<void> {
 async function cleanUp(): Promise<boolean> {
   let clean = true
   // Undo in reverse order of setup.
-  for (let index = cleanups.length - 1; index >= 0; index--) {
-    const cleanup = cleanups[index]!
+  for (const cleanup of cleanups.toReversed()) {
     try {
       await cleanup.run()
     } catch (error) {
       clean = false
-      console.error(
-        `[verify] cleanup of ${cleanup.what} failed: ${error instanceof Error ? error.message : error}`,
-      )
+      console.error(`[verify] cleanup of ${cleanup.what} failed: ${errorMessage(error)}`)
     }
   }
   return clean
@@ -547,7 +548,7 @@ async function main(): Promise<void> {
   }
 
   if (failure !== undefined) {
-    console.error(`\n[verify] FAILED: ${failure instanceof Error ? failure.message : failure}`)
+    console.error(`\n[verify] FAILED: ${errorMessage(failure)}`)
     process.exit(1)
   }
   if (!clean) {

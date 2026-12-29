@@ -131,4 +131,4 @@ async function main(): Promise<void> {
   console.log('  4. Run: bun run verify')
 }
 
-main()
+await main()
