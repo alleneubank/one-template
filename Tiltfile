@@ -3,7 +3,7 @@ web_port = os.getenv('WEB_PORT')
 if not web_port:
     fail('WEB_PORT is unset; start this stack with `silo up`')
 
-# vite.config.ts reads WEB_PORT, so `one dev` serves on the port silo assigned.
+# one.config.ts reads WEB_PORT, so `one dev` serves on the port silo assigned.
 local_resource(
     'app',
     serve_cmd = 'bun run dev',

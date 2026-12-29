@@ -1,0 +1,34 @@
+:root {
+  /* Pages are light until CSS opts in; this follows the device. */
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui;
+}
+
+.screen {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 100vh;
+  padding: 24px;
+  font-family: system-ui;
+  color: light-dark(#000, #fff);
+  background-color: light-dark(#fff, #1c1c1e);
+}
+
+.screen h1,
+.screen p {
+  margin: 0;
+  text-align: center;
+}
+
+.screen a {
+  padding: 12px;
+  color: light-dark(#0066cc, #4da3ff);
+}

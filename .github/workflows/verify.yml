@@ -7,7 +7,10 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
-  workflow_dispatch:
+  workflow_dispatch: # the weekly update starts this on the commit it pushes
+
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -15,82 +18,88 @@ concurrency:
 
 jobs:
   web:
-    name: Web (silo + agent-browser)
+    name: Web (silo)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
         with:
-          version: '2026.10.4'
+          version: '2026.12.21'
       - run: bun install --frozen-lockfile
-      - run: agent-browser install --with-deps
       - run: bun run verify web
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: verify-web
+          include-hidden-files: true
           path: |
-            tmp/verify/*.png
+            apps/app/.one/captures/web/*.png
             tmp/verify/*.log
           if-no-files-found: ignore
 
   ios:
-    name: iOS (simulator + agent-device)
-    runs-on: macos-latest
-    # A cold run took 90 minutes: about 20 generating One's iOS SDK bindings
-    # and about 60 in xcodebuild.
-    timeout-minutes: 150
+    name: iOS (simulator)
+    # One 3.28 needs Xcode 27.2; macos-latest has Xcode 26 and this image
+    # defaults to 27.1.
+    runs-on: xcode-27
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
-      - uses: actions/checkout@v4
-      # One caches the generated iOS SDK bindings here, keyed by its version.
-      - uses: actions/cache@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # One downloads its native build support here, keyed by its version.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ~/.cache/one
-          key: one-ios-${{ runner.os }}-${{ hashFiles('bun.lock') }}
-          restore-keys: one-ios-${{ runner.os }}-
-      - uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
+          path: ~/.one/native
+          key: one-ios-${{ hashFiles('mise.lock') }}
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
         with:
-          version: '2026.10.4'
+          version: '2026.12.21'
       - run: bun install --frozen-lockfile
-      # GitHub's macOS runners have no Docker engine, which silo needs.
-      - run: bun run verify ios --without-silo
+      - run: bun run verify ios
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: verify-ios
+          include-hidden-files: true
           path: |
-            tmp/verify/*.png
+            apps/app/.one/captures/ios/*.png
             tmp/verify/*.log
           if-no-files-found: ignore
 
   android:
-    name: Android (emulator + agent-device)
+    name: Android (emulator)
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 45
     env:
       VERIFY_ANDROID_IMAGE: system-images;android-35;google_apis;x86_64
-      ORG_GRADLE_PROJECT_reactNativeArchitectures: x86_64
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Enable KVM for the emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Install the emulator and system image
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" emulator platform-tools "$VERIFY_ANDROID_IMAGE" > /dev/null
+      - name: Install the Android packages One needs
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" emulator platform-tools "cmdline-tools;latest" "build-tools;37.0.0" "platforms;android-37.0" "ndk;27.1.12297006" "$VERIFY_ANDROID_IMAGE" > /dev/null
       - run: echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
-      - uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
+      # One downloads its native build support here, keyed by its version.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          version: '2026.10.4'
+          path: ~/.one/native
+          key: one-android-${{ hashFiles('mise.lock') }}
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+        with:
+          version: '2026.12.21'
       - run: bun install --frozen-lockfile
       - run: bun run verify android
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: verify-android
+          include-hidden-files: true
           path: |
-            tmp/verify/*.png
+            apps/app/.one/captures/android/*.png
             tmp/verify/*.log
           if-no-files-found: ignore

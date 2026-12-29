@@ -1,6 +1,11 @@
 import Foundation
 import SwiftUI
 
+#if os(WASI)
+@_extern(wasm, module: "peach_one", name: "wake_stage")
+private func wakeNativeSourceEvents()
+#endif
+
 @MainActor public enum OneNativeSourceBody_AppNative {
   public static let hash = "5dc4a02f7049f63a7f88c867b2bd7922228242f775319db3b6bfaf5d21a94d51"
 #if os(WASI)
@@ -90,6 +95,7 @@ import SwiftUI
   private static func postEvent(_ channel: String, _ args: String) {
     #if os(WASI)
     pendingEvents.append(Event(channel: channel, args: args))
+    if pendingEvents.count == 1 { wakeNativeSourceEvents() }
     #else
     OneNativeSourceEmitter.send(channel, args)
     #endif
@@ -136,4 +142,6 @@ import SwiftUI
   public var contractHash: String { OneNativeSourceBody_AppNative.hash }
   public func call(_ module: String, _ method: String, _ argsJson: String) async throws -> String { try await OneNativeSourceBody_AppNative.call(module, method, argsJson) }
 }
+#endif
+#if canImport(ObjectiveC) && !os(WASI)
 #endif
