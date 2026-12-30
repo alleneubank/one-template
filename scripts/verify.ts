@@ -212,14 +212,60 @@ function newest<T>(items: readonly T[], version: (item: T) => string): T | undef
   )
 }
 
+// `xcrun simctl bootstatus -b` can exit 0 even when boot ends in a failed
+// terminal state (for example Status=3, Data Migration Failed). CoreSimulator
+// reports Status=4294967295 (UINT32_MAX) when boot succeeds.
+async function bootSimulator(udid: string): Promise<void> {
+  const cmd = ['xcrun', 'simctl', 'bootstatus', udid, '-b'] as const
+  const proc = Bun.spawn([...cmd], {
+    cwd: root,
+    stdio: ['ignore', 'pipe', 'pipe'],
+    timeout: DEVICE_BOOT_TIMEOUT_MS,
+  })
+  const [stdout, stderr, code] = await Promise.all([
+    new Response(proc.stdout).text(),
+    new Response(proc.stderr).text(),
+    proc.exited,
+  ])
+  if (stdout) process.stdout.write(stdout)
+  if (stderr) process.stderr.write(stderr)
+  if (code !== 0) {
+    throw new Error(
+      `${cmd.join(' ')} exited with ${code}${proc.signalCode ? ` (${proc.signalCode})` : ''}`,
+    )
+  }
+  const output = `${stdout}\n${stderr}`
+  const failed =
+    /Status=(?!4294967295\b)(\d+),\s*isTerminal=YES\b[^\r\n]*(?:\r?\n[ \t]*([^\r\n]+))?/.exec(
+      output,
+    )
+  if (failed) {
+    const detail = failed[2]?.trim()
+    throw new Error(
+      `simulator ${udid} failed to boot: ${detail ? `${detail} (Status=${failed[1]})` : `Status=${failed[1]}`}`,
+    )
+  }
+  if (output.includes('Data Migration Failed')) {
+    throw new Error(`simulator ${udid} failed to boot: Data Migration Failed`)
+  }
+}
+
 async function createSimulator(): Promise<string> {
   const { runtimes, devicetypes } = JSON.parse(
     await capture(['xcrun', 'simctl', 'list', '--json', 'runtimes', 'devicetypes'], {
       timeoutMs: MINUTE_MS,
     }),
   ) as { runtimes: SimctlRuntime[]; devicetypes: SimctlDeviceType[] }
+  const iosRuntimes = runtimes.filter(
+    (candidate) => candidate.platform === 'iOS' && candidate.isAvailable,
+  )
+  // Skip device-specific single-model runtimes (for example iOS-27-2-iPhone19-4)
+  // when a general multi-device runtime is available.
+  const generalRuntimes = iosRuntimes.filter(
+    (candidate) => candidate.supportedDeviceTypes.length > 1,
+  )
   const runtime = newest(
-    runtimes.filter((candidate) => candidate.platform === 'iOS' && candidate.isAvailable),
+    generalRuntimes.length > 0 ? generalRuntimes : iosRuntimes,
     (candidate) => candidate.version,
   )
   if (!runtime) throw new Error('no iOS simulator runtime is installed; install one in Xcode')
@@ -250,8 +296,10 @@ async function createSimulator(): Promise<string> {
       await run(['xcrun', 'simctl', 'delete', udid], { timeoutMs: 2 * MINUTE_MS })
     },
   })
-  log(`ios: created simulator ${name} (${deviceType.name}, iOS ${runtime.version}) ${udid}`)
-  await run(['xcrun', 'simctl', 'bootstatus', udid, '-b'], { timeoutMs: DEVICE_BOOT_TIMEOUT_MS })
+  log(
+    `ios: created simulator ${name} (${deviceType.name}, iOS ${runtime.version}, ${runtime.identifier}) ${udid}`,
+  )
+  await bootSimulator(udid)
   return udid
 }
 
@@ -265,9 +313,12 @@ async function verifyIos(): Promise<void> {
   await buildApp('ios-simulator', { APP_DIAGNOSTICS: '1' })
   const udid = await createSimulator()
   const app = join(appDir, '.one', 'native', 'ios-simulator', `${appIdentity.name}.app`)
-  // `one test --app` gives up on the install after two minutes, which a new
-  // simulator on a CI runner can exceed.
+  // `one test --app` gives up on the install after two minutes and on
+  // `simctl launch` after 30 seconds, both of which a new simulator on a CI
+  // runner can exceed. Install and warm the first launch here before `one test`
+  // relaunches the app.
   await run(['xcrun', 'simctl', 'install', udid, app], { timeoutMs: INSTALL_TIMEOUT_MS })
+  await run(['xcrun', 'simctl', 'launch', udid, appIdentity.id], { timeoutMs: INSTALL_TIMEOUT_MS })
   await testApp('ios', ['--device', udid, '--bundle-id', appIdentity.id])
 }
 
