@@ -42,13 +42,17 @@ from it.
 
 ## Running the app
 
+Run `silo up` from the repository root so Tilt receives the project's `.env`
+if present. Use a second terminal in the same directory to stop it.
+
 ```sh
 silo up            # one dev under Tilt, on the WEB_PORT silo assigns this worktree
 silo down
 ```
 
-silo writes the ports it assigned to `.localnet.env`. Each worktree gets its own
-ports, so several worktrees can run at once.
+silo writes each worktree's ports to `.localnet.env`. To change the preferred
+web or Tilt port, edit `[ports]` in `silo.toml` and restart the stack. Use
+`silo down --clean` to release the ports and remove the generated files.
 
 For a native app, stop silo first and run One in `apps/app`. It starts its own
 dev server on `WEB_PORT` (8081 when unset), builds the app, opens it, and reloads
