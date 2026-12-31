@@ -15,10 +15,9 @@ bun = "1.5.0"
 # 0.13.0 ships no macOS builds, so the weekly bump skips coreutils; see
 # .github/workflows/update-deps.yml.
 "aqua:uutils/coreutils" = "0.12.0"
-# silo runs each worktree's dev stack (Tilt and its ports); its Tilt integration
-# needs janitor on PATH. silo needs a running Docker engine (OrbStack on macOS)
-# even without k3d.
-"npm:@alleneubank/silo" = "1.4.6"
+# silo manages Tilt and ports per worktree. It bundles its own janitor and
+# needs a running Docker engine even without k3d.
+"npm:@alleneubank/silo" = "2.0.3"
 "github:alleneubank/janitor" = "0.3.4"
 
 # One is a single binary: framework, bundler, dev server, checks, and tests.

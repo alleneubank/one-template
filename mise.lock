@@ -198,10 +198,10 @@ checksum = "sha256:f251bcf06856f8fb2c59f936c9db6f47fd38c4d3b795860ea5ec6b3b60f20
 url = "https://r2.peachsim.com/one-cli/3.28.0/one-darwin-arm64"
 
 [[tools."npm:@alleneubank/silo"]]
-version = "1.4.6"
-aube = { path = ".mise/locks/npm-alleneubank-silo/1.4.6", digest = "sha256:a3a688107a8f74d4ec840fd33ea7a74e91d7eca32f0eef1de1e05aeb81567e6f" }
+version = "2.0.3"
+aube = { path = ".mise/locks/npm-alleneubank-silo/2.0.3", digest = "sha256:33a25e967ab7db7296fdd394393e5456b29a51104c714080303b9923aaab0c63" }
 backend = "npm:@alleneubank/silo"
-specifiers = ["1.4.6"]
+specifiers = ["2.0.3"]
 
 [tools."npm:@alleneubank/silo".provenance]
 repository = "github.com/alleneubank/silo"

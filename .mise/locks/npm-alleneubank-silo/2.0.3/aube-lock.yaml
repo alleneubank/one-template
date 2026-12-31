@@ -1,0 +1,31 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    dependencies:
+      '@alleneubank/silo':
+        specifier: 2.0.3
+        version: 2.0.3
+
+packages:
+
+  '@alleneubank/silo@2.0.3':
+    resolution: {integrity: sha512-yedSRGe3gLfu7vZmUvKZOcdl0PYVaZaP/LrU2nwRTWR8aTXMSRAqbU544tZOUdxTXVOaCyOAlA0Z7OezM4vYBA==}
+    engines: {bun: '>=1.4.5'}
+    hasBin: true
+
+  zod@4.6.7:
+    resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
+
+snapshots:
+
+  '@alleneubank/silo@2.0.3':
+    dependencies:
+      zod: 4.6.7
+
+  zod@4.6.7: {}
