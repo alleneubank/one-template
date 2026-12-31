@@ -9,13 +9,13 @@ importers:
   .:
     dependencies:
       '@alleneubank/silo':
-        specifier: 2.0.3
-        version: 2.0.3
+        specifier: 2.1.0
+        version: 2.1.0
 
 packages:
 
-  '@alleneubank/silo@2.0.3':
-    resolution: {integrity: sha512-yedSRGe3gLfu7vZmUvKZOcdl0PYVaZaP/LrU2nwRTWR8aTXMSRAqbU544tZOUdxTXVOaCyOAlA0Z7OezM4vYBA==}
+  '@alleneubank/silo@2.1.0':
+    resolution: {integrity: sha512-xBH1b+H+pUzSUbdtnt+9uQf1YYHmGgTdMUXGN6g7M857XLt7thCel6pL85lzXzM5z6zPe7lRUfiKElMufiS2oA==}
     engines: {bun: '>=1.4.5'}
     hasBin: true
 
@@ -24,7 +24,7 @@ packages:
 
 snapshots:
 
-  '@alleneubank/silo@2.0.3':
+  '@alleneubank/silo@2.1.0':
     dependencies:
       zod: 4.6.7
 

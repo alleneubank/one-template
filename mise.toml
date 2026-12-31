@@ -17,7 +17,7 @@ bun = "1.5.0"
 "aqua:uutils/coreutils" = "0.12.0"
 # silo manages Tilt and ports per worktree. It bundles its own janitor and
 # needs a running Docker engine even without k3d.
-"npm:@alleneubank/silo" = "2.0.3"
+"npm:@alleneubank/silo" = "2.1.0"
 "github:alleneubank/janitor" = "0.3.4"
 
 # One is a single binary: framework, bundler, dev server, checks, and tests.
